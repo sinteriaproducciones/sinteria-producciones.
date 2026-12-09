@@ -8,8 +8,9 @@ import {HomeHeroMedia,CatalogMediaStrip,HomeMoments} from "./public-media";
 import {homeMedia} from "../lib/media-content.ts";
 import { LegalContent, Modal, Viewer, questions } from "./public-site.tsx";
 
-import {pages,SITE_BASE,SITE_ORIGIN,pageHref,videoHref,allPublicVideos,type PageId} from "../lib/site-seo.ts";
+import {pages,SITE_BASE,SITE_ORIGIN,pageHref,videoHref,allPublicVideos,findPublicVideo,getCelebrationPage,type PageId} from "../lib/site-seo.ts";
 import {WatchPage} from "./public-watch";
+import { celebrationPages, rubiasVideoId } from "../lib/celebration-pages.ts";
 export {pages,SITE_BASE,SITE_ORIGIN,pageHref,type PageId};
 export const mediaHref = (path: string) => /^https:\/\//.test(path) ? path : /^\/media\/[a-f0-9-]{36}$/.test(path) ? API_ORIGIN+path : path.startsWith(SITE_BASE) ? path : SITE_BASE + path.replace(/^\.?\//, "");
 const videoURL = mediaHref("media/portada-124865.mp4");
@@ -45,7 +46,10 @@ function Header({ page, whatsapp }: { page: PageId; whatsapp: string }) {
     </div></header></>;
 }
 
-const introPhotos: Record<Exclude<PageId, "inicio"|"video">, { image: string; alt: string; position: string; caption: string }> = {
+type IntroPage = Exclude<PageId, "inicio" | "video">;
+type CelebrationPage = typeof celebrationPages[number];
+
+const introPhotos: Record<Exclude<IntroPage, CelebrationPage["id"]>, { image: string; alt: string; position: string; caption: string }> = {
   servicios: { image: "media/117020.jpg", alt: "Invitados y personajes disfrutando una hora loca", position: "50% 35%", caption: "La diversión se vive juntos." },
   catalogo: { image: "media/117024.jpg", alt: "Tres personajes de Sinteria Producciones listos para la fiesta", position: "50% 18%", caption: "Tu combinación. Tu gran momento." },
   galeria: { image: "media/portada-fiesta-768.webp", alt: "Personajes de pelo rubio junto a los invitados de una celebración", position: "50% 50%", caption: "Recuerdos con toda la energía." },
@@ -56,11 +60,21 @@ const introPhotos: Record<Exclude<PageId, "inicio"|"video">, { image: string; al
 };
 
 function PageIntro({ page, eyebrow, title, accent, text }: { page: Exclude<PageId, "inicio"|"video">; eyebrow: string; title: string; accent?: string; text: string }) {
-  const photo = introPhotos[page], t=useCopy();
-  eyebrow=t(eyebrow); title=t(title); accent=accent?t(accent):accent; text=t(text);
-  return <section className="sp-page-intro sp-inner-intro"><div className="sp-container"><nav className="sp-breadcrumb" aria-label="Ruta de navegación"><a href={pageHref("inicio")}><Copy value={"Inicio"}/></a><ChevronRight size={14} /><span aria-current="page">{pages.find(p => p.id === page)?.label}</span></nav>
+  const landing = getCelebrationPage(page), copy = useCopy();
+  const photo = landing
+    ? { image: landing.image, alt: landing.alt, position: "50% 35%", caption: "Sinteria Producciones" }
+    : introPhotos[page as keyof typeof introPhotos];
+  if (!landing) {
+    eyebrow = copy(eyebrow);
+    title = copy(title);
+    accent = accent ? copy(accent) : accent;
+    text = copy(text);
+  }
+  return <section className="sp-page-intro sp-inner-intro"><div className="sp-container"><nav className="sp-breadcrumb" aria-label="Ruta de navegación"><a href={pageHref("inicio")}><Copy value={"Inicio"}/></a><ChevronRight size={14} />{landing && <><a href={pageHref("servicios")}>Servicios</a><ChevronRight size={14} /></>}<span aria-current="page">{pages.find(p => p.id === page)?.label}</span></nav>
     <div className="sp-intro-grid"><div className="sp-intro-copy"><p className="sp-eyebrow">{eyebrow}</p><h1>{title} {accent && <span>{accent}</span>}</h1><p className="sp-intro-text">{text}</p><div className="sp-intro-signature"><Sparkles size={17} /><span><Copy value={"HORA LOCA · PERSONAJES · ALEGRÍA"}/></span></div></div>
-      <figure className="sp-intro-photo"><SiteImage imageKey={"intro_"+page} src={mediaHref(photo.image)} alt={photo.alt} width="960" height="720" fetchPriority="high" style={{ objectPosition: photo.position }} /><figcaption><Sparkles size={18} /><Copy value={photo.caption}/></figcaption><span className="sp-photo-corner" aria-hidden="true"><Star size={29} /></span></figure></div>
+      <figure className="sp-intro-photo">{landing
+        ? <img src={mediaHref(photo.image)} alt={photo.alt} width="960" height="720" fetchPriority="high" style={{ objectPosition: photo.position }} />
+        : <SiteImage imageKey={"intro_"+page} src={mediaHref(photo.image)} alt={photo.alt} width="960" height="720" fetchPriority="high" style={{ objectPosition: photo.position }} />}<figcaption><Sparkles size={18} /><Copy value={photo.caption}/></figcaption><span className="sp-photo-corner" aria-hidden="true"><Star size={29} /></span></figure></div>
     </div><span className="sp-intro-star" aria-hidden="true">✦</span></section>;
 }
 
@@ -111,8 +125,13 @@ function Home({ content, whatsapp }: { content: SiteContent; whatsapp: string })
       </div></div>
     </section>
     {homeMedia(content).length>0&&<section className="sp-section sp-container sp-home-gallery"><SectionHeading eyebrow="ASÍ NOS DIVERTIMOS" title={<><Copy value={"Momentos reales."}/><span><Copy value={" Recuerdos increíbles."}/></span></>} text="Personajes, amigos y familia. Asómate a nuestras celebraciones y siente la energía." href={pageHref("galeria")} label="Fotos y videos" /><HomeMoments content={content}/></section>}
-    <div className="sp-celebrations" aria-label="Celebramos contigo"><div className="sp-container">{[[Cake, "Cumpleaños"], [Heart, "Matrimonios"], [Crown, "Quinceañeros"], [PartyPopper, "Eventos de empresa"]].map(([Icon, label]) => { const I = Icon as typeof Cake; return <span key={String(label)}><I size={29} /><strong>{String(label)}</strong></span>; })}</div></div>
-    <section className="sp-services-showcase"><div className="sp-section sp-container"><SectionHeading eyebrow="HAY MUCHAS FORMAS DE CELEBRAR" title={<><Copy value={"Tu evento,"}/><span><Copy value={" con toda la energía."}/></span></>} href={pageHref("servicios")} label="Descubrir servicios" /><div className="sp-service-preview">{visibleServices(content).slice(0, 3).map(({ icon: Icon, name, text, color, image, alt, position }) => <a href={pageHref("servicios")} className={`sp-service-mini sp-service-with-photo sp-${color}`} key={name}><div className="sp-service-cover"><img src={mediaHref(image!)} alt={alt} width="640" height="420" loading="lazy" style={{ objectPosition: position }} /></div><div className="sp-service-card-body"><span className="sp-service-icon"><Icon size={31} /></span><h3>{name}</h3><p>{text}</p><span className="sp-service-more"><Copy value={"Conoce más "}/><ArrowRight size={19} /></span></div></a>)}</div></div></section>
+    <div className="sp-celebrations" aria-label="Celebramos contigo"><div className="sp-container">{([
+      [Cake, "Cumpleaños", "hora-loca-para-cumpleanos"],
+      [Heart, "Matrimonios", "hora-loca-para-matrimonios"],
+      [Crown, "Quinceañeros", "hora-loca-para-quinceaneros"],
+      [PartyPopper, "Eventos de empresa", "servicios"],
+    ] as const).map(([Icon, label, destination]) => <span key={label}><Icon size={29} /><strong><a href={pageHref(destination)}>{label}</a></strong></span>)}</div></div>
+    <section className="sp-services-showcase"><div className="sp-section sp-container"><SectionHeading eyebrow="HAY MUCHAS FORMAS DE CELEBRAR" title={<><Copy value={"Tu evento,"}/><span><Copy value={" con toda la energía."}/></span></>} href={pageHref("servicios")} label="Descubrir servicios" /><div className="sp-service-preview">{visibleServices(content).slice(0, 3).map(({ icon: Icon, name, text, color, image, alt, position }) => <a href={pageHref(name === "Hora loca" ? "hora-loca" : "servicios")} className={`sp-service-mini sp-service-with-photo sp-${color}`} key={name}><div className="sp-service-cover"><img src={mediaHref(image!)} alt={alt} width="640" height="420" loading="lazy" style={{ objectPosition: position }} /></div><div className="sp-service-card-body"><span className="sp-service-icon"><Icon size={31} /></span><h3>{name}</h3><p>{text}</p><span className="sp-service-more"><Copy value={"Conoce más "}/><ArrowRight size={19} /></span></div></a>)}</div></div></section>
     <section className="sp-section sp-party-catalog"><span className="sp-catalog-spark" aria-hidden="true"><Sparkles /><Crown /></span><div className="sp-container"><SectionHeading eyebrow="ELIGE TU PUNTO DE PARTIDA" title={<><Copy value={"Más personajes."}/><span><Copy value={" Más momentos."}/></span></>} text="Explora nuestros planes y encuentra la chispa de tu celebración." href={pageHref("catalogo")} label="Ver catálogos" /><CatalogCards content={content} /></div></section>
 
     <section className="sp-about-preview"><div className="sp-container sp-about-grid"><figure className="sp-about-photo"><SiteImage imageKey="image_f7492c41" src={mediaHref("media/117018.jpg")} alt="Personajes e invitados de una celebración de Sinteria" width="800" height="1000" loading="lazy" /><figcaption><Sparkles size={22} /><Copy value={"Diversión que hace la diferencia."}/></figcaption></figure><div className="sp-about-copy"><p className="sp-eyebrow"><Copy value={"SOMOS SINTERIA PRODUCCIONES"}/></p><h2><Copy value={"Nos tomamos en serio"}/><br /><span><Copy value={"hacerte sonreír."}/></span></h2><p><Copy value={"Creemos en las celebraciones que se viven juntos. Por eso coordinamos contigo los personajes, el show y cada detalle de tu reserva."}/></p><a href={pageHref("nosotros")} className="sp-text-link"><Copy value={"Conoce quiénes somos "}/><ArrowUpRight size={18} /></a><div className="sp-trust-box"><div><FileCheck2 size={25} /><span><small><Copy value={"IDENTIFICACIÓN DEL NEGOCIO"}/></small><strong><Copy value={"RUC "}/>{content.brand.ruc}</strong></span></div><div><MessageCircle size={25} /><span><small><Copy value={"CONVERSEMOS DIRECTAMENTE"}/></small><strong><Copy value={"WhatsApp "}/>{content.brand.whatsapp}</strong></span></div><div><Heart size={25} /><span><small><Copy value={"PERTENECIENTE A"}/></small><strong>{content.brand.group}</strong></span></div></div></div></div></section>
@@ -122,13 +141,47 @@ function Home({ content, whatsapp }: { content: SiteContent; whatsapp: string })
 function Services({ content, whatsapp }: { content: SiteContent; whatsapp: string }) {
   return <><PageIntro page="servicios" eyebrow="TU CELEBRACIÓN TIENE SU PROPIO ESTILO" title="Shows de hora loca" accent="y animación." text="Personajes, animación y shows que conectan con tus invitados. Descubre cómo podemos acompañar tu gran día." />
     <section className="sp-section sp-container"><SectionHeading eyebrow="ELIGE CÓMO ENCENDER TU FIESTA" title={<><Copy value={"Cada show,"}/><span><Copy value={" una forma de sorprender."}/></span></>} text="Conoce nuestras propuestas y cuéntanos qué imaginas para tu celebración." /><div className="sp-services-grid">{visibleServices(content).map(({ icon: Icon, name, text, detail, color, image, alt, position, price }, i) => <article className={`sp-service-detail sp-service-detail-photo sp-${color}`} key={name}><div className="sp-detail-photo"><img src={mediaHref(image)} alt={alt} width="800" height="600" loading="lazy" style={{ objectPosition: position }} /><span className="sp-detail-number">0{i + 1}</span></div><div className="sp-service-detail-body"><span className="sp-service-icon"><Icon size={28} /></span><h2>{name}</h2>{price!==null&&<p className="sp-price"><strong>{money(price)}</strong></p>}<p>{text}</p><p className="sp-service-detail-note">{detail}</p><a className="sp-text-link" href={pageHref("contacto")}><Copy value={"Consultar servicio "}/><ArrowUpRight size={17} /></a></div></article>)}</div></section>
-    <section className="sp-section sp-lilac-section"><div className="sp-container"><SectionHeading eyebrow="PARA ESOS DÍAS QUE IMPORTAN" title={<><Copy value={"Hay motivos de sobra"}/><span><Copy value={" para celebrar."}/></span></>} /><div className="sp-occasions">{[
-      { name: "Cumpleaños", icon: Cake, image: "media/portada-fiesta-768.webp", position: "50% 50%" },
-      { name: "Matrimonios", icon: Heart, image: "media/117020.jpg", position: "50% 35%" },
-      { name: "Quinceañeros", icon: Crown, image: "media/117022.jpg", position: "50% 25%" },
-      { name: "Eventos de empresa", icon: Users, image: "media/117024.jpg", position: "50% 18%" },
-    ].map(({ name, icon: Icon, image, position }, i) => <a className="sp-occasion-card" href={pageHref("contacto")} key={name}><SiteImage imageKey={"occasion_"+i} src={mediaHref(image)} alt="" width="600" height="760" loading="lazy" style={{ objectPosition: position }} /><span className="sp-occasion-index">0{i + 1}</span><div><Icon size={27} /><h3>{name}</h3><span><Copy value={"Hagamos de tu día una fiesta "}/><ArrowUpRight size={17} /></span></div></a>)}</div><div className="sp-info-line"><MapPin size={20} /><p><Copy value={"Atendemos en "}/><strong><Copy value={"Lima sur"}/></strong><Copy value={". Coordinamos contigo el lugar, accesos y condiciones del evento."}/></p></div></div></section><HowToReserve /><CallToParty whatsapp={whatsapp} /></>;
+    <section className="sp-section sp-lilac-section"><div className="sp-container"><SectionHeading eyebrow="PARA ESOS DÍAS QUE IMPORTAN" title={<><Copy value={"Hay motivos de sobra"}/><span><Copy value={" para celebrar."}/></span></>} /><div className="sp-occasions">{([
+      { name: "Cumpleaños", icon: Cake, image: "media/portada-fiesta-768.webp", position: "50% 50%", page: "hora-loca-para-cumpleanos" },
+      { name: "Matrimonios", icon: Heart, image: "media/117020.jpg", position: "50% 35%", page: "hora-loca-para-matrimonios" },
+      { name: "Quinceañeros", icon: Crown, image: "media/117022.jpg", position: "50% 25%", page: "hora-loca-para-quinceaneros" },
+      { name: "Eventos de empresa", icon: Users, image: "media/117024.jpg", position: "50% 18%", page: "contacto" },
+    ] as const).map(({ name, icon: Icon, image, position, page }, i) => <a className="sp-occasion-card" href={pageHref(page)} key={name}><SiteImage imageKey={"occasion_"+i} src={mediaHref(image)} alt="" width="600" height="760" loading="lazy" style={{ objectPosition: position }} /><span className="sp-occasion-index">0{i + 1}</span><div><Icon size={27} /><h3>{name}</h3><span><Copy value={"Hagamos de tu día una fiesta "}/><ArrowUpRight size={17} /></span></div></a>)}</div><div className="sp-info-line"><MapPin size={20} /><p><Copy value={"Atendemos en "}/><strong><Copy value={"Lima sur"}/></strong><Copy value={". Coordinamos contigo el lugar, accesos y condiciones del evento."}/></p></div></div></section>
+    <section className="sp-container sp-section sp-celebration-detail">
+      <h2>Encuentra el show para tu evento</h2>
+      <CelebrationLinks ids={celebrationPages.map(page => page.id)} />
+    </section><HowToReserve /><CallToParty whatsapp={whatsapp} /></>;
 
+}
+
+function CelebrationLinks({ ids }: { ids: readonly CelebrationPage["id"][] }) {
+  return <ul className="sp-celebration-links">
+    {ids.map(id => {
+      const page = getCelebrationPage(id)!;
+      return <li key={id}><a className="sp-button sp-outline" href={pageHref(id)}>{page.label}</a></li>;
+    })}
+  </ul>;
+}
+
+function CelebrationLanding({ page, content }: { page: CelebrationPage; content: SiteContent }) {
+  const clip = page.id === "baile-de-las-rubias" ? findPublicVideo(content, rubiasVideoId) : undefined;
+  const whatsapp = whatsappLink(content.brand.whatsapp, `¡Hola, Sinteria Producciones! Quiero saber más sobre ${page.label.toLocaleLowerCase("es")} para mi evento.`);
+  return <>
+    <PageIntro page={page.id} eyebrow="SHOWS Y EVENTOS" title={page.heading} accent={page.accent} text={page.intro} />
+    <article className="sp-container sp-section sp-celebration-detail">
+      {clip && <a className="sp-button sp-primary" href={videoHref(clip)}><Play size={18} /> Ver el video del baile de las rubias</a>}
+      {page.details.map(([heading, text]) => <section key={heading}><h2>{heading}</h2><p>{text}</p></section>)}
+      <div className="sp-watch-actions">
+        <a className="sp-button sp-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> Consultar por WhatsApp</a>
+        <a className="sp-button sp-outline" href={pageHref("catalogo")}>Ver planes y personajes</a>
+        <a className="sp-text-link" href={pageHref("contacto")}>Preparar mi consulta</a>
+      </div>
+      <section aria-label="Otras opciones para tu fiesta">
+        <h2>Otras opciones para tu fiesta</h2>
+        <CelebrationLinks ids={page.related} />
+      </section>
+    </article>
+  </>;
 }
 
 function Catalog({ content, whatsapp }: { content: SiteContent; whatsapp: string }) {
@@ -175,5 +228,6 @@ function Footer({ content, whatsapp }: { content: SiteContent; whatsapp: string 
 
 export default function PublicPages({ content, page, liveReady=false, videoId }: { content: SiteContent; page: PageId; liveReady?:boolean; videoId?:string }) {
   const whatsapp = whatsappLink(content.brand.whatsapp, "¡Hola, Sinteria Producciones! Quiero cotizar un show para mi evento.");
-  return <CopyContext.Provider value={content}><div className={`sp-site sp-page-${page} ${liveReady?"sp-data-ready":"sp-data-pending"}`} data-theme="neon"><a className="sp-skip-link" href="#contenido"><Copy value={"Ir al contenido"}/></a><Header page={page==="video"?"galeria":page} whatsapp={whatsapp} /><main id="contenido">{activePromotions(content).map(p=><aside className="sp-promotion" key={p.id}><Sparkles size={22}/><div><strong>{p.title}</strong><p>{p.description}</p></div><span>{p.kind==="percentage"?`${p.amount}% de descuento`:`${money(p.amount)} de descuento`}</span></aside>)}{page === "video"?<WatchPage content={content} videoId={videoId}/>:page === "inicio" ? <Home content={content} whatsapp={whatsapp} /> : page === "servicios" ? <Services content={content} whatsapp={whatsapp} /> : page === "catalogo" ? <Catalog content={content} whatsapp={whatsapp} /> : page === "galeria" ? <><PageIntro page="galeria" eyebrow="AQUÍ SE SIENTE LA ENERGÍA" title="Momentos reales." accent="Recuerdos increíbles." text="Asómate a nuestras celebraciones. Explora las fotos, reproduce los videos y encuentra la inspiración para tu próximo evento." /><section className="sp-section sp-container"><Gallery content={content} /></section><CallToParty whatsapp={whatsapp} /></> : page === "nosotros" ? <About content={content} whatsapp={whatsapp} /> : page === "contacto" ? <Contact content={content} whatsapp={whatsapp} /> : <><PageIntro page={page} eyebrow="INFORMACIÓN PARA CELEBRAR CON CLARIDAD" title={page === "condiciones" ? "Términos y condiciones." : "Política de privacidad."} text={page === "condiciones" ? "Conoce cómo coordinamos tu reserva, el adelanto y las solicitudes de cambio o cancelación." : "Conoce cómo se utiliza la información que decides compartir al consultar por nuestros servicios."} /><section className="sp-container sp-section sp-legal"><LegalContent type={page === "condiciones" ? "terms" : "privacy"} content={content} hasAdmin={false} /><a className="sp-button sp-outline" href={pageHref("contacto")}><Copy value={"Consultar con Sinteria "}/><ArrowUpRight size={18} /></a></section></>}</main><Footer content={content} whatsapp={whatsapp} /><a className="sp-floating-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Hablar con Sinteria por WhatsApp"><MessageCircle size={24} /><span><Copy value={"¡Armemos tu fiesta!"}/></span></a></div></CopyContext.Provider>;
+  const landing = getCelebrationPage(page);
+  return <CopyContext.Provider value={content}><div className={`sp-site sp-page-${page} ${liveReady?"sp-data-ready":"sp-data-pending"}`} data-theme="neon"><a className="sp-skip-link" href="#contenido"><Copy value={"Ir al contenido"}/></a><Header page={page==="video"?"galeria":page} whatsapp={whatsapp} /><main id="contenido">{activePromotions(content).map(p=><aside className="sp-promotion" key={p.id}><Sparkles size={22}/><div><strong>{p.title}</strong><p>{p.description}</p></div><span>{p.kind==="percentage"?`${p.amount}% de descuento`:`${money(p.amount)} de descuento`}</span></aside>)}{landing ? <CelebrationLanding page={landing} content={content} /> : page === "video"?<WatchPage content={content} videoId={videoId}/>:page === "inicio" ? <Home content={content} whatsapp={whatsapp} /> : page === "servicios" ? <Services content={content} whatsapp={whatsapp} /> : page === "catalogo" ? <Catalog content={content} whatsapp={whatsapp} /> : page === "galeria" ? <><PageIntro page="galeria" eyebrow="AQUÍ SE SIENTE LA ENERGÍA" title="Momentos reales." accent="Recuerdos increíbles." text="Asómate a nuestras celebraciones. Explora las fotos, reproduce los videos y encuentra la inspiración para tu próximo evento." /><section className="sp-section sp-container"><Gallery content={content} /></section><CallToParty whatsapp={whatsapp} /></> : page === "nosotros" ? <About content={content} whatsapp={whatsapp} /> : page === "contacto" ? <Contact content={content} whatsapp={whatsapp} /> : <><PageIntro page={page as "condiciones" | "privacidad"} eyebrow="INFORMACIÓN PARA CELEBRAR CON CLARIDAD" title={page === "condiciones" ? "Términos y condiciones." : "Política de privacidad."} text={page === "condiciones" ? "Conoce cómo coordinamos tu reserva, el adelanto y las solicitudes de cambio o cancelación." : "Conoce cómo se utiliza la información que decides compartir al consultar por nuestros servicios."} /><section className="sp-container sp-section sp-legal"><LegalContent type={page === "condiciones" ? "terms" : "privacy"} content={content} hasAdmin={false} /><a className="sp-button sp-outline" href={pageHref("contacto")}><Copy value={"Consultar con Sinteria "}/><ArrowUpRight size={18} /></a></section></>}</main><Footer content={content} whatsapp={whatsapp} /><a className="sp-floating-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Hablar con Sinteria por WhatsApp"><MessageCircle size={24} /><span><Copy value={"¡Armemos tu fiesta!"}/></span></a></div></CopyContext.Provider>;
 }

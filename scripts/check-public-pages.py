@@ -6,9 +6,13 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = '/sinteria-producciones./'
-ORIGIN = 'https://sinteriaproducciones.github.io'
-ROUTES = ['', 'servicios/', 'catalogo/', 'galeria/', 'nosotros/', 'contacto/', 'condiciones/', 'privacidad/']
+BASE = '/'
+ORIGIN = 'https://sinteriaproducciones.com'
+LANDINGS = [
+    'hora-loca/', 'dj-para-eventos/', 'baile-de-las-rubias/',
+    'hora-loca-para-matrimonios/', 'hora-loca-para-cumpleanos/', 'hora-loca-para-quinceaneros/',
+]
+ROUTES = ['', 'servicios/', 'catalogo/', 'galeria/', 'nosotros/', 'contacto/', 'condiciones/', 'privacidad/', *LANDINGS]
 VIDEO_ROUTES = json.loads((ROOT / 'public-page/video-routes.json').read_text())
 ROUTES += ['videos/'] + ['videos/' + m['id'] + '/' for m in VIDEO_ROUTES]
 
@@ -93,14 +97,17 @@ class Page(HTMLParser):
             self.structured += data
 
 
-legacy = ROOT / '.public-runtime/legacy-paths.json'
-existing = set(json.loads(legacy.read_text())) if legacy.exists() else set()
+existing = set(subprocess.check_output(
+    ['git', 'ls-tree', '-r', '--name-only', 'HEAD', 'docs'], cwd=ROOT, text=True
+).splitlines())
 titles = []
+descriptions = []
 resources = set()
 inline_videos = 0
 for route in ROUTES:
     path = ROOT / 'docs' / route / 'index.html'
     raw = path.read_text()
+    assert 'sinteriaproducciones.github.io' not in raw, (route, 'legacy host in public page')
     assert '<!--PUBLIC_' not in raw and '__PAGE_' not in raw, (route, 'unfilled placeholder')
     p = Page()
     p.feed(raw)
@@ -120,6 +127,12 @@ for route in ROUTES:
     structured = json.loads(p.structured)
     assert structured['@context'] == 'https://schema.org'
     assert p.description and len(p.description) > 35
+    descriptions.append(p.description)
+    if route in LANDINGS:
+        assert BASE + 'servicios/' in p.links
+        assert any(x['@type'] == 'Service' and x.get('url') == p.canonical for x in structured['@graph'])
+    if route == 'servicios/':
+        assert all(BASE + landing in p.links for landing in LANDINGS)
     assert ('noindex' in p.robots) == (route == 'videos/'), (route, 'incorrect indexing control')
     assert any(x['@type'] == 'Organization' for x in structured['@graph'])
     assert not any(key in x for x in structured['@graph'] for key in ['aggregateRating', 'review', 'address']), 'no invented business details'
@@ -142,7 +155,7 @@ for route in ROUTES:
             continue
         if url.scheme in ('mailto', 'tel'):
             continue
-        if url.netloc and url.netloc != 'sinteriaproducciones.github.io':
+        if url.netloc and url.netloc != urlsplit(ORIGIN).netloc:
             assert url.scheme == 'https', (route, 'insecure external URL')
             continue
         assert url.path.startswith(BASE), (route, link, 'wrong project prefix')
@@ -153,7 +166,7 @@ for route in ROUTES:
         assert target.is_file(), (route, link, 'missing destination')
     for resource in p.resources:
         url = urlsplit(resource)
-        if url.netloc and url.netloc != 'sinteriaproducciones.github.io':
+        if url.netloc and url.netloc != urlsplit(ORIGIN).netloc:
             assert url.scheme == 'https', (route, 'insecure resource')
             continue
         assert url.path.startswith(BASE), (route, resource, 'wrong resource prefix')
@@ -175,7 +188,7 @@ for route in ROUTES:
     if route == 'contacto/':
         assert set(['name', 'event', 'district', 'date', 'time', 'accepted']) <= set(p.required_fields)
 
-assert len(set(titles)) == len(ROUTES)
+assert len(set(titles)) == len(set(descriptions)) == len(ROUTES)
 sitemap=ET.parse(ROOT/'docs/sitemap.xml').getroot()
 ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9','v':'http://www.google.com/schemas/sitemap-video/1.1'}
 urls=[node.text for node in sitemap.findall('s:url/s:loc',ns)]
@@ -190,7 +203,14 @@ for entry in entries:
         assert video.find('v:'+key,ns) is not None and video.find('v:'+key,ns).text
     assert video.find('v:publication_date',ns) is None, 'unknown publication dates must not be invented'
 assert (ROOT / 'docs/404.html').is_file()
-assert (ROOT / 'docs/admin/index.html').is_file()
+admin = (ROOT / 'docs/admin/index.html').read_text()
+assert 'content="noindex"' in admin and 'chatgpt.site/admin' in admin
+assert (ROOT / 'docs/CNAME').read_text().strip() == urlsplit(ORIGIN).netloc
+assert f'Sitemap: {ORIGIN}/sitemap-index.xml' in (ROOT / 'docs/robots.txt').read_text()
+index = ET.parse(ROOT/'docs/sitemap-index.xml').getroot()
+assert {loc.text for loc in index.findall('s:sitemap/s:loc', ns)} == {
+    f'{ORIGIN}/sitemap.xml', f'{ORIGIN}/video-sitemap.xml',
+}
 photos = []
 for width in [1536, 768]:
     photo = ROOT / f'docs/media/portada-fiesta-{width}.webp'
@@ -200,4 +220,4 @@ for width in [1536, 768]:
     assert (image['width'], image['height']) == (width, width * 3 // 4), 'cover was cropped'
     assert photo.stat().st_size < 400_000, 'photo too heavy'
     photos.append({'width': width, 'height': image['height'], 'bytes': photo.stat().st_size})
-print(json.dumps({'passed': True, 'pages': len(ROUTES), 'media_and_script_paths_checked': len(resources), 'cover': photos, 'neon_pages': len(ROUTES), 'watch_pages':len(VIDEO_ROUTES),'sitemap_urls':len(urls),'video_sitemap_entries':len(entries),'inner_photo_headers':7, 'service_photos': 4, 'celebration_photos': 4, 'inline_players':inline_videos, 'catalog_prices':[x['price'] for x in c['packages']], 'admin': 'redirects to protected Cloudflare Worker'}))
+print(json.dumps({'passed': True, 'pages': len(ROUTES), 'media_and_script_paths_checked': len(resources), 'cover': photos, 'neon_pages': len(ROUTES), 'watch_pages':len(VIDEO_ROUTES),'sitemap_urls':len(urls),'video_sitemap_entries':len(entries),'inner_photo_headers':7 + len(LANDINGS), 'service_photos': 4, 'celebration_photos': 4, 'inline_players':inline_videos, 'catalog_prices':[x['price'] for x in c['packages']], 'admin': 'redirects to protected Cloudflare Worker'}))

@@ -8,7 +8,7 @@
     "ruc": "10742038551",
     "group": "Sinteria Group",
     "coverage": "Lima · otros destinos previa coordinación",
-    "hero": "https://sinteriaproducciones.github.io/sinteria-producciones./media/portada-fiesta-1536.webp",
+    "hero": "https://sinteriaproducciones.com/media/portada-fiesta-1536.webp",
     "heroIsConcept": false
   },
   "socials": {
@@ -68,6 +68,14 @@
           "kind": "image",
           "url": "https://sinteria-producciones.genrrytm16.chatgpt.site/media/f71b9236-2f93-430d-9f0a-e3805ec6d404",
           "published": true
+        },
+        {
+          "id": "979b1dfb-42db-4128-8566-9881123470ff",
+          "title": "¡Dúos selva!",
+          "category": "Hora loca",
+          "url": "https://sinteria-producciones.genrrytm16.chatgpt.site/media/fef78125-c3c1-4cd1-a4a8-6c841e5cd042",
+          "kind": "image",
+          "published": true
         }
       ]
     },
@@ -105,7 +113,7 @@
       "title": "Una celebración llena de alegría",
       "category": "Horas locas",
       "kind": "image",
-      "url": "https://sinteriaproducciones.github.io/sinteria-producciones./media/portada-fiesta-1536.webp",
+      "url": "https://sinteriaproducciones.com/media/portada-fiesta-1536.webp",
       "published": true
     },
     {
@@ -307,7 +315,7 @@
       "text": "Ese momento en que la celebración se enciende y todos se suman a la fiesta.",
       "detail": "Personajes, baile e interacción para compartir con tus invitados.",
       "color": "pink",
-      "image": "https://sinteriaproducciones.github.io/sinteria-producciones./media/portada-fiesta-768.webp",
+      "image": "https://sinteriaproducciones.com/media/portada-fiesta-768.webp",
       "published": true,
       "price": null
     },
@@ -317,7 +325,7 @@
       "text": "Tus favoritos llegan a la pista para llenar tu evento de risas y buenos momentos.",
       "detail": "Consulta los personajes disponibles para tu fecha y arma tu combinación.",
       "color": "purple",
-      "image": "https://sinteriaproducciones.github.io/sinteria-producciones./media/117024.jpg",
+      "image": "https://sinteriaproducciones.com/media/117024.jpg",
       "published": true,
       "price": null
     },
@@ -327,7 +335,7 @@
       "text": "Conectamos con tus invitados y le damos ritmo a cada momento de tu celebración.",
       "detail": "Coordinamos contigo la dinámica, el espacio y los detalles de tu evento.",
       "color": "yellow",
-      "image": "https://sinteriaproducciones.github.io/sinteria-producciones./media/117020.jpg",
+      "image": "https://sinteriaproducciones.com/media/117020.jpg",
       "published": true,
       "price": null
     },
@@ -337,7 +345,7 @@
       "text": "Música, movimiento y la energía que hace que nadie quiera quedarse sentado.",
       "detail": "El alcance, la duración y los elementos incluidos se acuerdan antes de reservar.",
       "color": "teal",
-      "image": "https://sinteriaproducciones.github.io/sinteria-producciones./media/117018.jpg",
+      "image": "https://sinteriaproducciones.com/media/117018.jpg",
       "published": true,
       "price": null
     }

@@ -1,2 +1,3 @@
 import { redirect } from "next/navigation";
-export default function Home(){ redirect("https://sinteriaproducciones.github.io/sinteria-producciones./"); }
+import { SITE_URL } from "../lib/site-address.ts";
+export default function Home() { redirect(SITE_URL); }

@@ -1,0 +1,88 @@
+export const rubiasVideoId = "6dc31ca4-db1c-4eeb-a850-c82944dd2ad1";
+
+export const celebrationPages = [
+  {
+    id: "hora-loca", path: "hora-loca/", label: "Hora loca",
+    title: "Hora loca en Lima | Shows y personajes de Sinteria",
+    description: "Contrata hora loca en Lima con personajes, baile y animación. Compara los paquetes de Sinteria y consulta disponibilidad para tu celebración.",
+    heading: "Hora loca en Lima", accent: "con personajes",
+    intro: "Anima la pista con personajes, música y baile. Coordinamos el show con el horario de tu evento y el espacio disponible para que tus invitados puedan sumarse.",
+    image: "media/portada-fiesta-768.webp", alt: "Personajes de hora loca bailando con invitados en una celebración de Sinteria",
+    details: [
+      ["Elige cuántos personajes llevar", "El catálogo de Sinteria parte de planes de uno, dos y tres personajes. Puedes comparar las opciones y pedir una combinación para tu fecha. Si la fiesta tiene temática, cuéntanos qué personajes te gustaría ver y cuáles prefieres como alternativa."],
+      ["Coordina la entrada a la pista", "Dinos en qué momento quieres dar inicio a la hora loca y si habrá un DJ o animador en el local. Podemos revisar contigo la señal de entrada, el área para bailar y cómo se integrará el show con el resto del evento."],
+      ["Cotiza con la fecha y el distrito", "Atendemos en Lima, con Lima sur como zona de referencia. Envíanos la fecha, distrito, cantidad de invitados y el plan que te interesa para consultar disponibilidad, traslado y el precio total."],
+    ],
+    related: ["baile-de-las-rubias", "hora-loca-para-matrimonios", "hora-loca-para-cumpleanos", "hora-loca-para-quinceaneros"],
+  },
+  {
+    id: "dj-para-eventos", path: "dj-para-eventos/", label: "DJ para eventos",
+    title: "DJ para eventos en Lima y hora loca | Sinteria",
+    description: "Consulta por DJ para eventos en Lima y coordina la música con tu hora loca. Comparte tu fecha, local y estilo para revisar disponibilidad y alcance.",
+    heading: "DJ para eventos en Lima", accent: "y coordinación de la hora loca",
+    intro: "Organiza la música y el show para que funcionen juntos. Cuéntanos si buscas DJ para tu evento o si ya tienes uno y quieres coordinar con nuestro equipo.",
+    image: "media/117018.jpg", alt: "Personajes de Sinteria e invitados bailando juntos en la pista",
+    details: [
+      ["Define qué necesitas para la música", "Comparte el horario, los géneros que prefieres y los momentos que quieres musicalizar, como los ingresos, el brindis o el baile libre. Indica si el local ya cuenta con parlantes y micrófono para revisar qué debe incluir tu cotización."],
+      ["Integra al DJ que ya contrataste", "Si ya tienes DJ, coordina con él la canción de entrada y quién dará la señal para arrancar el show. Pídele que confirme el espacio y las conexiones que habrá en la pista. Podemos usar esa información para cuadrar el ingreso de los personajes."],
+      ["Confirma el alcance antes de separar", "La disponibilidad de DJ, sonido y otros equipos se consulta por fecha y local. Al cotizar, aclara si quieres música para todo el evento o solo coordinación con la hora loca. Así puedes revisar por escrito qué está incluido en la propuesta."],
+    ],
+    related: ["hora-loca", "hora-loca-para-matrimonios", "hora-loca-para-quinceaneros"],
+  },
+  {
+    id: "baile-de-las-rubias", path: "baile-de-las-rubias/", label: "Baile de las rubias",
+    title: "Baile de las rubias para hora loca en Lima | Sinteria",
+    description: "Mira el video de ¿Y dónde están las rubias? de Sinteria Producciones y consulta por este show de personajes y baile para tu evento en Lima.",
+    heading: "Baile de las rubias", accent: "para tu hora loca",
+    intro: "¿Y dónde están las rubias? Mira cómo se vive este número de baile con personajes de Sinteria y consulta si está disponible para tu fiesta en Lima.",
+    image: "media/portada-fiesta-768.webp", alt: "Personajes de peluca rubia de Sinteria junto a los invitados de una fiesta",
+    details: [
+      ["Así se ve el número en una fiesta", "En el video de Sinteria puedes ver la aparición de los personajes, sus pelucas rubias y cómo comparten el baile con los invitados. Úsalo como referencia al elegir el estilo de tu show y el lugar donde se hará la entrada."],
+      ["Inclúyelo en el momento que elijas", "Puedes consultarlo como parte de la hora loca de un matrimonio, cumpleaños o quinceañero. Si tienes DJ, cuéntanos quién coordina la música en vivo. Revisaremos el momento del ingreso y si quieres combinar el baile con otros personajes."],
+      ["Pregunta por el baile al cotizar", "Menciona «Baile de las rubias» en tu consulta y envíanos la fecha, el distrito y el tipo de celebración. Confirma por escrito la disponibilidad del número, los personajes y los detalles del espectáculo antes de separar."],
+    ],
+    related: ["hora-loca", "dj-para-eventos", "hora-loca-para-cumpleanos"],
+  },
+  {
+    id: "hora-loca-para-matrimonios", path: "hora-loca-para-matrimonios/", label: "Matrimonios",
+    title: "Hora loca para matrimonios en Lima | Sinteria",
+    description: "Organiza la hora loca de tu matrimonio en Lima con Sinteria. Elige personajes y coordina la entrada a la pista con tu DJ y el cronograma de la boda.",
+    heading: "Hora loca para matrimonios", accent: "en Lima",
+    intro: "Planea un momento para juntar a tus invitados en la pista. Escoge los personajes y coordina la entrada del show con la pareja y el equipo de la boda.",
+    image: "media/117020.jpg", alt: "Personajes de Sinteria y asistentes en la pista durante una celebración",
+    details: [
+      ["Dale un lugar en el programa de la boda", "Si quieres que la hora loca empiece después del vals, el brindis o las fotos, comparte el cronograma. Indica quién dará el aviso final y dónde podrán esperar los personajes para preparar su ingreso sin interrumpir los momentos de la pareja."],
+      ["Habla con el DJ y con el local", "Revisa el acceso a la pista, el espacio para moverse y las reglas del salón sobre horarios y sonido. Si trabajan con un DJ o una wedding planner, podemos coordinar con ellos la señal y la música del ingreso."],
+      ["Elige la propuesta para tus invitados", "Mira los planes y videos para decidir si prefieres un dúo o una combinación con más personajes. Al cotizar, comparte la sede, hora prevista y cantidad aproximada de invitados. Podemos revisar el alcance y el total para esa fecha."],
+    ],
+    related: ["hora-loca", "dj-para-eventos", "baile-de-las-rubias"],
+  },
+  {
+    id: "hora-loca-para-cumpleanos", path: "hora-loca-para-cumpleanos/", label: "Cumpleaños",
+    title: "Hora loca para cumpleaños en Lima | Sinteria",
+    description: "Planifica una hora loca para cumpleaños en Lima. Mira personajes, planes y videos de Sinteria y consulta por una combinación para tu fiesta.",
+    heading: "Hora loca para cumpleaños", accent: "en Lima",
+    intro: "Haz que el cumpleañero tenga su propio momento en la pista. Cuéntanos la temática, qué personajes le gustan y si el show será una sorpresa.",
+    image: "media/117022.jpg", alt: "Personajes de Sinteria Producciones en una fiesta de cumpleaños",
+    details: [
+      ["Elige personajes según la temática", "Puedes partir de uno de los planes del catálogo y darnos tu selección de personajes. La edad del homenajeado y el tipo de invitados nos ayudan a conversar sobre la dinámica de la hora loca y cuánto espacio conviene dejar en la pista."],
+      ["Coordina el show con la torta y las fotos", "Si quieres que los personajes entren después de cantar el cumpleaños, comparte el orden de esos momentos y el nombre de quien dará la señal. Para una sorpresa, indica un punto de encuentro fuera de la vista del cumpleañero."],
+      ["Comparte el tipo de lugar", "Indica si celebras en casa, en un local o en un espacio al aire libre. Cuéntanos si hay escaleras, una entrada estrecha o límites de horario. Con la fecha, el distrito y esos datos podemos revisar disponibilidad y ajustar la propuesta."],
+    ],
+    related: ["hora-loca", "baile-de-las-rubias", "dj-para-eventos"],
+  },
+  {
+    id: "hora-loca-para-quinceaneros", path: "hora-loca-para-quinceaneros/", label: "Quinceañeros",
+    title: "Hora loca para quinceañeros en Lima | Sinteria",
+    description: "Consulta hora loca para quinceañeros en Lima con Sinteria. Coordina personajes, baile y la entrada de la quinceañera con el DJ y el local.",
+    heading: "Hora loca para quinceañeros", accent: "en Lima",
+    intro: "Lleva a los amigos y la familia a la pista después de los momentos principales de los quince. Te ayudamos a planear qué personajes entran y en qué momento.",
+    image: "media/117024.jpg", alt: "Trío de personajes con trajes de show de Sinteria Producciones",
+    details: [
+      ["Coordina el cambio del vals al baile", "Cuéntanos cómo está organizado el ingreso, el vals y el baile con amigos. Puedes acordar con el DJ una canción para el cambio de ambiente y con el animador una señal para que entren los personajes cuando esté lista la quinceañera."],
+      ["Combina personajes con el estilo de los quince", "Mira fotos y videos con la quinceañera y anota qué personajes, colores o ritmos le gustan. Al cotizar, indica si quieres una entrada grupal o una dinámica donde el grupo de amigos pueda participar desde el inicio."],
+      ["Confirma lo que incluye tu plan", "Comparte la fecha, el distrito, el número aproximado de invitados y las condiciones del salón. Consulta los personajes disponibles, la coordinación con el DJ y el costo total antes de separar."],
+    ],
+    related: ["hora-loca", "dj-para-eventos", "baile-de-las-rubias"],
+  },
+] as const;
