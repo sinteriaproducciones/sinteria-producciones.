@@ -29,7 +29,7 @@ try {
   }
   let result = await call('/api/site');
   check(result.status === 200, 'Public catalog is available without admin login');
-  check((await result.json()).content.brand.whatsapp === '51932280554', 'Correct business WhatsApp');
+  check((await result.json()).content.brand.whatsapp === '51952391268', 'Correct business WhatsApp');
   result = await call('/api/site', {headers:{Origin:'https://public.sinteria.test'}});
   check(result.headers.get('access-control-allow-origin') === 'https://public.sinteria.test', 'the public frontend can read the public catalog');
   check(!result.headers.has('access-control-allow-credentials'), 'Public catalog does not share credentials');

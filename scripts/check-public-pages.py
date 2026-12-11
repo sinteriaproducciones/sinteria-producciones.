@@ -140,7 +140,7 @@ for route in ROUTES:
         assert len(p.videos)==1 and 'controls' in p.videos[0], 'the watch page needs a prominent playable video'
         assert state.get('videoId') == route.split('/')[1]
     c = state['content']
-    assert c['brand']['whatsapp'] == '51932280554'
+    assert c['brand']['whatsapp'] == '51952391268'
     assert c['brand']['ruc'] == '10742038551'
     assert c['brand']['group'] == 'Sinteria Group'
     assert len({x['id'] for x in c['packages']}) == len(c['packages'])

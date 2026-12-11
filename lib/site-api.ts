@@ -56,8 +56,7 @@ export async function readContent(db: D1Database): Promise<{ content: SiteConten
     content = {...content, brand:{...content.brand,
       hero:content.brand.hero === "/assets/fiesta-hero.png" ? initialContent.brand.hero : content.brand.hero,
       heroIsConcept:content.brand.hero === "/assets/fiesta-hero.png" ? false : content.brand.heroIsConcept,
-      email:content.brand.email === "sinteria.produciones@gmail.com" ? initialContent.brand.email : content.brand.email,
-      whatsapp:content.brand.whatsapp === "51952391268" ? initialContent.brand.whatsapp : content.brand.whatsapp},
+      email:content.brand.email === "sinteria.produciones@gmail.com" ? initialContent.brand.email : content.brand.email},
       gallery:[...extras,...content.gallery],services:initialContent.services,promotions:content.promotions || [],texts:content.texts || {},images:content.images || {}};
   }
   return { content:normalizeMediaContent(content), revision: row?.revision || 0 };

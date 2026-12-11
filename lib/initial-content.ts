@@ -4,7 +4,7 @@ const base = "https://sinteriaproducciones.github.io/sinteria-producciones./";
 const asset = (p: string) => /^https:\/\//.test(p) ? p : new URL(p.replace(/^\.\//, "").replace(/^\//, ""), base).href;
 export const initialContent: SiteContent = {
   ...snapshot,
-  brand: { ...snapshot.brand, hero: asset(snapshot.brand.hero), email: "sinteria.producciones@gmail.com", whatsapp: "51932280554" },
+  brand: { ...snapshot.brand, hero: asset(snapshot.brand.hero), email: "sinteria.producciones@gmail.com", whatsapp: "51952391268" },
   packages: snapshot.packages.map(p => ({ ...p, format: "plan", image: asset(p.image) })),
   gallery: [
     { id: "portada-fiesta", title: "Una celebración llena de alegría", category: "Horas locas", kind: "image", url: asset("media/portada-fiesta-1536.webp"), published: true },
